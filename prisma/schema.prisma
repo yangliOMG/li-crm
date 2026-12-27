@@ -1,0 +1,76 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+/// 陌拜记录：一次上门拜访的完整留痕
+model Visit {
+  id String @id @default(cuid())
+
+  /// 店名
+  shopName String
+
+  /// 行业/业态（可选，如餐饮、零售、美业）
+  category String?
+
+  /// 详细地址（逆地理编码结果或手工填写）
+  address String?
+
+  /// 纬度，GCJ-02 坐标系
+  latitude Float?
+
+  /// 经度，GCJ-02 坐标系
+  longitude Float?
+
+  /// 陌拜意愿档位：1 完全没意向 → 5 明确接受
+  intentLevel Int
+
+  /// 联系人
+  contactName String?
+
+  /// 联系电话
+  contactPhone String?
+
+  /// 陌拜备注
+  notes String?
+
+  /// 业务员（预留，后续账号体系接入）
+  salesperson String?
+
+  /// 拜访时间
+  visitedAt DateTime @default(now())
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  photos Photo[]
+
+  @@index([visitedAt])
+  @@index([intentLevel])
+  @@index([shopName])
+}
+
+/// 门头照片
+model Photo {
+  id String @id @default(cuid())
+
+  visitId String
+  visit   Visit  @relation(fields: [visitId], references: [id], onDelete: Cascade)
+
+  /// 存储文件名（位于 data/uploads）
+  filename String
+
+  mimeType String
+  size     Int
+
+  /// 是否为门头主图
+  isPrimary Boolean @default(false)
+
+  createdAt DateTime @default(now())
+
+  @@index([visitId])
+}

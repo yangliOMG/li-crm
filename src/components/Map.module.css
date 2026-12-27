@@ -1,0 +1,47 @@
+.map {
+  position: relative; width: 100%; height: var(--map-height, 304px);
+  overflow: hidden; border-radius: 12px; isolation: isolate; background: #e8f1ec;
+}
+.canvas { position: absolute; inset: 0; }
+.message {
+  position: absolute; inset: 0; text-align: center; display: flex; flex-direction: column;
+  justify-content: center; align-items: center; padding: 14px; gap: 8px; color: var(--muted);
+  background: radial-gradient(ellipse, #f4faf6 12%, #f4faf6c4 42%, #e5f2e979 82%), url("/streets.svg") center / cover;
+  font-size: 13px;
+}
+.message > svg { color: var(--green); }
+.message strong { color: #335448; font-size: 16px; }
+.message p { max-width: 260px; overflow-wrap: anywhere; }
+.message button { margin-top: 5px; }
+.picker { display: flex; flex-direction: column; gap: 13px; --map-height: 279px; }
+.tools { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+.tools > :global(.link-btn) { margin-left: auto; }
+.fallback { color: #506760; background: #f1f7f4; border-radius: 12px; padding: 14px; font-size: 13px; display: flex; align-items: start; justify-content: space-between; gap: 10px; }
+.fallback strong { font-size: 14px; color: var(--ink); }
+.fallback p { margin-top: 3px; }
+.fallback details { margin-top: 7px; font-size: 12px; overflow-wrap: anywhere; }
+.fallback summary { color: var(--green); }
+.coordinates:not([hidden]) { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; font-size: 14px; }
+.coordinates input { margin-top: 6px; }
+.point { display: flex; align-items: center; gap: 5px; font-size: 12px; flex-wrap: wrap; color: #527066; }
+.point button { display: inline-flex; gap: 3px; align-items: center; min-height: 30px; margin-left: auto; }
+.address { position: relative; display: flex; align-items: center; }
+.address svg { position: absolute; left: 12px; color: var(--muted); }
+.address input { padding-left: 36px; }
+.candidates { max-height: 226px; overflow-y: auto; border-radius: 9px; border: 1px solid var(--line); }
+.candidates li + li { border-top: 1px solid var(--line); }
+.candidates button { width: 100%; padding: 10px 12px; text-align: left; font-size: 13px; }
+.candidates button:hover, .candidates button:focus-visible { background: #eef7f2; }
+.candidates span { float: right; color: var(--green); }
+.candidates p { margin-top: 4px; color: var(--muted); font-size: 12px; }
+@media (max-width: 600px) {
+  .picker { --map-height: 239px; }
+  .tools { gap: 6px; }
+  .tools :global(.btn) { flex: 1; }
+  .tools > :global(.link-btn) { min-height: 36px; }
+}
+.samePlace li + li { border-top: 1px solid var(--line); }
+.samePlace button { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; text-align: left; padding: 12px 6px; border-radius: 9px; }
+.samePlace button:hover { background: var(--soft); }
+.samePlace strong { overflow-wrap: anywhere; }
+.samePlace time { display: block; font-size: 12px; color: var(--muted); margin-top: 4px; }
