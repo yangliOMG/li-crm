@@ -1,4 +1,6 @@
 import { z } from "zod";
+import { ACCEPTED } from "@/lib/order";
+import { orderSchema } from "@/lib/order-input";
 import { isValidLatLng, roundCoord } from "@/lib/geo";
 import { isValidIntentLevel } from "@/lib/intent";
 import { MAX_PHOTOS, MAX_PHOTO_SIZE } from "@/lib/photo";
@@ -34,6 +36,7 @@ const fields = z.object({
   salesperson: text("业务员", 60),
   visitedAt: instant.optional(),
   photos: photos.optional(),
+  order: orderSchema.optional(),
 });
 
 function normalizeLocation<T extends { latitude?: number | null; longitude?: number | null }>(
@@ -53,7 +56,10 @@ function normalizeLocation<T extends { latitude?: number | null; longitude?: num
 }
 
 export const visitVersion = instant.optional();
-export const createVisitSchema = fields.transform(normalizeLocation);
+export const createVisitSchema = fields
+  .refine((data) => data.intentLevel !== ACCEPTED || !!data.order, "明确接受后请填写订单信息")
+  .refine((data) => !data.order || data.intentLevel === ACCEPTED, "只有明确接受的拜访才能下单")
+  .transform(normalizeLocation);
 export const updateVisitSchema = fields.partial()
   .extend({ expectedUpdatedAt: visitVersion })
   .refine((data) => Object.keys(data).some((key) => key !== "expectedUpdatedAt"), "没有可更新的内容")

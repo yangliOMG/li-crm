@@ -21,14 +21,27 @@ export default defineConfig({
     locale: "zh-CN",
     screenshot: "only-on-failure",
   },
-  webServer: database && !process.argv.includes("tests/unit") ? {
-    command: "npm run db:deploy && npm run start -- --hostname 127.0.0.1 --port 3177",
+  webServer: database && !process.argv.includes("tests/unit") ? [{
+    command: "node tests/support/ai-server.mjs",
+    url: "http://127.0.0.1:3178/health",
+    reuseExistingServer: false,
+  }, {
+    command: `npm run db:deploy && npm run ${process.env.CRM_TEST_DEV ? "dev" : "start"} -- --hostname 127.0.0.1 --port 3177`,
     url: baseURL,
     reuseExistingServer: false,
     env: {
       DATABASE_URL: database,
+      ACCESS_PASSWORD: "",
+      AI_BASE_URL: "http://127.0.0.1:3178/v1",
+      AI_API_KEY: process.env.CRM_TEST_NO_KEY ? "" : "crm-contract-test",
+      AI_MODEL: "gpt-6.2-sol",
+      AI_API_MODE: "chat",
+      AI_SPEECH_PROVIDER: "minimax",
+      AI_SPEECH_MODEL: "asr-1.0",
+      AI_SPEECH_BASE_URL: "http://127.0.0.1:3178/v1",
+      AI_SPEECH_API_KEY: process.env.CRM_TEST_NO_VOICE_KEY || process.env.CRM_TEST_NO_KEY ? "" : "crm-voice-test",
       UPLOAD_DIR: "test-results/uploads",
       TMAP_KEY: "apply for your own key",
     },
-  } : undefined,
+  }] : undefined,
 });

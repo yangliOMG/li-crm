@@ -45,3 +45,4 @@
 .samePlace button:hover { background: var(--soft); }
 .samePlace strong { overflow-wrap: anywhere; }
 .samePlace time { display: block; font-size: 12px; color: var(--muted); margin-top: 4px; }
+.shopHint { color: var(--green-strong); font-size: 13px; overflow-wrap: anywhere; }

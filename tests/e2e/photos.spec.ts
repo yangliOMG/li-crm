@@ -66,7 +66,9 @@ test("选择照片只在本地预览，支持改主图并在保存后查看大�
 test("可解码的缩略图保持原图比例，并且不改动原件", async ({ request, prefix }) => {
   const result = await request.post("/api/photos", { multipart: { files: image } });
   const { files } = await result.json();
-  const created = await request.post("/api/visits", { data: { shopName: prefix, intentLevel: 5, photos: files } });
+  const created = await request.post("/api/visits", { data: { shopName: prefix, intentLevel: 5, photos: files, order: {
+      totalAmount: "150", prepaidAmount: "50", quantity: 1, products: [{ productionDate: "2027-01-16" }],
+    } } });
   expect(created.ok()).toBe(true);
   const thumb = await request.get(files[0].url + "?thumb=1");
   const meta = await sharp(await thumb.body()).metadata();

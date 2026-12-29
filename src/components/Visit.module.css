@@ -24,6 +24,8 @@
   font-weight: 700; background: var(--tone-surface); color: var(--tone-ink);
 }
 .choices label:hover { border-color: var(--tone); }
+.choices label:has(:disabled) { opacity: .55; border-color: var(--line); }
+.choices input:disabled { cursor: not-allowed; opacity: 0; }
 .choices label:has(:checked) { background: var(--tone-surface); border-color: var(--tone); color: var(--tone-ink); font-weight: 600; }
 .choices label:has(:checked) span { background: var(--tone-ink); color: #fff; }
 .choices label:has(:focus-visible) { outline: 3px solid var(--tone); outline-offset: 2px; }
@@ -48,6 +50,15 @@
   z-index: 5; position: sticky; top: 0; margin: 0; padding-block: 21px; background: var(--soft);
 }
 .form { grid-area: 2 / 1 / auto / -1; }
+@media (min-width: 851px) {
+  .form { grid-template-rows: auto 1fr; }
+  .form > .column:first-child { grid-area: 1 / 1; }
+  .form > .column:last-child { grid-area: 1 / 2 / 3; }
+  .form .followup { grid-area: 2 / 1; }
+  .form[data-order=true] > .column:first-child { grid-row: 1 / 3; }
+  .form[data-order=true] > .column:last-child { grid-row: 1; }
+  .form[data-order=true] .followup { grid-column: 2; }
+}
 .saveBar {
   grid-area: 1 / 2; display: flex; align-items: center; gap: 20px;
   justify-content: space-between; padding-left: 18px;
@@ -70,17 +81,23 @@
   .column { display: contents; }
   .form,.detail { display: flex; flex-direction: column; gap: 14px; align-items: stretch; }
   .shop { order: 1; }
-  .intent { order: 2; }
-  .location { order: 3; }
-  .images { order: 4; }
-  .followup { order: 5; }
+  .location { order: 2; }
+  .intent { order: 3; }
+  .order { order: 4; }
+  .images { order: 5; }
+  .followup { order: 6; }
   .saveBar { gap: 8px; }
   .photos { grid-template-columns: repeat(4,minmax(0,1fr)); }
+}
+@media (700px < width < 850px) {
+  .entry > :global(.app-actions) { grid-area: 1 / 1 / 2 / -1; }
+  .entry > :global(.page-heading), .saveBar { grid-row: 2; padding-block: 4px 16px; }
+  .form { grid-row: 3; }
 }
 @media (max-width: 700px) {
   .main { padding-bottom: 0; }
   .entry { display: flex; flex-direction: column; }
-  .entry > :global(.page-heading) { padding: 20px 0 16px; position: static; }
+  .entry > :global(.page-heading) { padding: 0 0 16px; position: static; }
   .saveBar {
     top: auto; bottom: 0; margin-top: 16px; padding: 12px 0 calc(12px + env(safe-area-inset-bottom));
     flex-wrap: wrap; box-shadow: 0 -4px 16px #13372908; background: white;

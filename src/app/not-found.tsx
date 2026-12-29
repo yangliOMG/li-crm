@@ -7,7 +7,7 @@ export default function NotFoundPage() {
       <FileQuestion />
       <h1>找不到这条记录</h1>
       <p className="meta">记录可能已删除，或链接有误。</p>
-      <Link href="/" className="btn primary">返回列表</Link>
+      <Link href="/visits" className="btn primary">返回列表</Link>
     </main>
   );
 }

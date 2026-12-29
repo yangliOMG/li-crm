@@ -76,7 +76,7 @@ function Overview({ stats, onFilter }: { stats: Stats; onFilter: (next: VisitFil
     { label: "高意向", value: stats.highCount, filter: { intents: [4, 5] }, title: "比较有意向和明确接受" },
   ];
   return (
-    <section className={styles.overview} aria-labelledby="overview-title">
+    <div className={styles.banner}>
       <h1 id="overview-title"><ChartNoAxesCombined size={21} />拜访概览</h1>
       <div className={styles.metrics}>
         {options.map(({ label, value, filter, title }) => (
@@ -87,7 +87,7 @@ function Overview({ stats, onFilter }: { stats: Stats; onFilter: (next: VisitFil
           </button>
         ))}
       </div>
-    </section>
+    </div>
   );
 }
 
@@ -95,10 +95,11 @@ interface WorkspaceProps {
   filters: VisitFilters;
   total: number;
   stats: Stats;
+  overviewActions: ReactNode;
   children: ReactNode;
 }
 
-export default function VisitWorkspace({ filters, total, stats, children }: WorkspaceProps) {
+export default function VisitWorkspace({ filters, total, stats, overviewActions, children }: WorkspaceProps) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [current, setCurrent] = useOptimistic(filters);
@@ -116,7 +117,7 @@ export default function VisitWorkspace({ filters, total, stats, children }: Work
     const next = { ...current, page: 1, q: query.trim(), ...patch };
     startTransition(() => {
       setCurrent(next);
-      router.replace(withFilters("/", next), { scroll: false });
+      router.replace(withFilters("/visits", next), { scroll: false });
     });
   }
 
@@ -138,7 +139,10 @@ export default function VisitWorkspace({ filters, total, stats, children }: Work
 
   return (
     <>
-      <Overview stats={stats} onFilter={change} />
+      <section className={styles.overview} aria-labelledby="overview-title">
+        <Overview stats={stats} onFilter={change} />
+        {overviewActions}
+      </section>
       <div className={styles.workspace} data-map={showMap}>
         <section className={"panel " + styles.records} aria-labelledby="record-title">
           <div className={styles.toolbar}>

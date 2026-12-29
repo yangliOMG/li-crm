@@ -184,8 +184,8 @@ export async function searchNearbyPlaces(
       const distance = raw?._distance == null ? NaN : Number(raw._distance);
       items.push({
         id: String(raw?.id ?? `${lat},${lng}`),
-        title: typeof raw?.title === "string" && raw.title ? raw.title : keyword,
-        address: typeof raw?.address === "string" ? raw.address : "",
+        title: placeTitle(raw) || keyword.slice(0, 120),
+        address: typeof raw?.address === "string" ? raw.address.trim().slice(0, 300) : "",
         lat,
         lng,
         category: typeof raw?.category === "string" ? raw.category : "",
@@ -199,9 +199,35 @@ export async function searchNearbyPlaces(
   }
 }
 
+export function placeTitle(poi: unknown): string {
+  if (!poi || typeof poi !== "object") return "";
+  const { title, name } = poi as { title?: unknown; name?: unknown };
+  const label = typeof title === "string" && title.trim() ? title : name;
+  return typeof label === "string" ? label.trim().slice(0, 120) : "";
+}
+
+// 腾讯返回多个周边地点。明确点击的门店优先，裸坐标只参考附近的 POI。
+function closestPlace(value: unknown) {
+  if (!Array.isArray(value)) return "";
+  let best = "";
+  let distance = Infinity;
+  for (const poi of value) {
+    const title = placeTitle(poi);
+    if (!title) continue;
+    const meters = poi?._distance == null ? Infinity : Number(poi._distance);
+    if (Number.isNaN(meters) || meters < 0 || (Number.isFinite(meters) && meters > 100)) continue;
+    if (!best || meters < distance) {
+      distance = meters;
+      best = title;
+    }
+  }
+  return best;
+}
+
 export interface ReverseGeocodeResult {
   ok: boolean;
   address: string;
+  shopName?: string;
   message?: string;
 }
 
@@ -219,7 +245,7 @@ export async function reverseGeocode(
 ): Promise<ReverseGeocodeResult> {
   try {
     const res = await fetch(
-      `/api/tmap-service/service/geocoder/v1/?location=${lat},${lng}`,
+      `/api/tmap-service/service/geocoder/v1/?location=${lat},${lng}&get_poi=1`,
       { cache: "no-store", signal },
     );
 
@@ -244,11 +270,11 @@ export async function reverseGeocode(
     }
 
     const address = data?.result?.address;
-    if (typeof address !== "string" || !address) {
-      return { ok: false, address: "", message: "该坐标没有匹配到地址，请手工填写" };
+    const shopName = closestPlace(data?.result?.pois);
+    if (typeof address !== "string" || !address.trim()) {
+      return { ok: false, address: "", shopName, message: "未匹配到详细地址" };
     }
-
-    return { ok: true, address };
+    return { ok: true, address: address.trim().slice(0, 300), shopName };
   } catch {
     return { ok: false, address: "", message: "地址解析请求异常，请检查网络" };
   }

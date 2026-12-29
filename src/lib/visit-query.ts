@@ -1,6 +1,7 @@
 import { Prisma } from "@prisma/client";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
+import { orderDetails, orderDTO } from "@/lib/order-store";
 import { DAY_MS, dayString, startOfDay } from "@/lib/visit-time";
 import { PAGE_SIZE, type VisitFilters } from "@/lib/visit-filters";
 
@@ -37,8 +38,22 @@ export const orderedPhotos = {
   orderBy: [{ isPrimary: "desc" }, { createdAt: "asc" }, { id: "asc" }],
 } satisfies Prisma.PhotoFindManyArgs;
 
+export const visitDetails = { photos: orderedPhotos, order: orderDetails } satisfies Prisma.VisitInclude;
+
 export function findVisit(id: string) {
-  return prisma.visit.findUnique({ where: { id }, include: { photos: orderedPhotos } });
+  return prisma.visit.findUnique({ where: { id }, include: visitDetails });
+}
+
+export function visitDTO(visit: Prisma.VisitGetPayload<{ include: typeof visitDetails }>) {
+  return {
+    ...visit,
+    visitedAt: visit.visitedAt.toISOString(),
+    createdAt: visit.createdAt.toISOString(),
+    updatedAt: visit.updatedAt.toISOString(),
+    photos: visit.photos.map(({ id, filename, mimeType, size, isPrimary }) =>
+      ({ id, filename, mimeType, size, isPrimary })),
+    order: visit.order ? orderDTO(visit.order) : null,
+  };
 }
 
 type PageQuery = {
@@ -65,7 +80,7 @@ async function paginate<T>(
 
 export function listVisits(where: Prisma.VisitWhereInput, filters: VisitFilters, pageSize: number) {
   return paginate(where, filters, pageSize, (tx, args) =>
-    tx.visit.findMany({ ...args, include: { photos: orderedPhotos } }));
+    tx.visit.findMany({ ...args, include: { photos: orderedPhotos, order: { select: { id: true, deliveredAt: true } } } }));
 }
 
 export function listCards(where: Prisma.VisitWhereInput, filters: VisitFilters) {
@@ -76,6 +91,7 @@ export function listCards(where: Prisma.VisitWhereInput, filters: VisitFilters) 
       visitedAt: true, contactName: true, salesperson: true,
       photos: { ...orderedPhotos, take: 1, select: { filename: true } },
       _count: { select: { photos: true } },
+      order: { select: { id: true, deliveredAt: true } },
     },
   }));
 }

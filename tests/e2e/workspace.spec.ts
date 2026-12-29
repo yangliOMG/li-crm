@@ -10,7 +10,7 @@ test("详情即使没有定位也显示手工填写的地址，电话可拨打",
 test("输入关键词和多选意愿后，从详情返回保留条件，空结果能一键复位", async ({ page, create, prefix }) => {
   const visit = await create({ intentLevel: 5 });
   await create({ shopName: "理发店", intentLevel: 2 });
-  await page.goto("/");
+  await page.goto("/visits");
   const search = page.getByRole("searchbox");
   await search.fill(prefix);
   await page.getByRole("button", { name: /比较有意向/ }).click();
@@ -29,14 +29,14 @@ test("输入关键词和多选意愿后，从详情返回保留条件，空结�
 
 test("移动端无地图时能录入坐标、编辑和删除，超长内容不会撑宽页面", async ({ page, prefix }) => {
   await page.setViewportSize({ width: 360, height: 780 });
-  await page.goto("/");
+  await page.goto("/visits");
   await page.getByRole("link", { name: "新增陌拜" }).click();
   const name = prefix + "LONG".repeat(24);
   await page.getByLabel("店名", { exact: false }).first().fill(name);
   await page.getByLabel("详细地址").fill("南山街 9 号");
   await page.getByLabel("纬度").fill("22.547");
   await page.getByLabel("经度").fill("114.054");
-  await page.getByRole("radio", { name: /明确接受/ }).check();
+  await page.getByRole("radio", { name: /比较有意向/ }).check();
   await page.getByRole("button", { name: "保存陌拜记录" }).click();
   await page.getByText(name, { exact: true }).first().click();
   await expect(page.getByText(/22.547000, 114.054000/)).toBeVisible();
@@ -58,7 +58,7 @@ test("移动端无地图时能录入坐标、编辑和删除，超长内容不�
 test("列表有数据时点击地图可切换，地图不可用时能返回列表继续操作", async ({ page, prefix, create }) => {
   const visit = await create({ latitude: 31.25, longitude: 121.48 });
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/?q=" + encodeURIComponent(prefix));
+  await page.goto("/visits?q=" + encodeURIComponent(prefix));
   await expect(page.getByText(visit.shopName, { exact: true }).first()).toBeVisible();
   await page.getByRole("button", { name: "地图", exact: true }).click();
   await expect(page.getByText(/地图暂不可用/).first()).toBeVisible();

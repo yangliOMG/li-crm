@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Camera, ChevronLeft, ChevronRight, Clock3, MapPin, Store, UserRound } from "lucide-react";
 import { withFilters, type VisitFilters } from "@/lib/visit-filters";
+import { ACCEPTED } from "@/lib/order";
 import type { listCards } from "@/lib/visit-query";
 import { photoUrl, formatDateTime } from "@/types/visit";
 import IntentBadge from "./IntentBadge";
@@ -38,7 +39,11 @@ export default function VisitList({ data, filters }: { data: CardPage; filters: 
                   <p className={styles.address}><MapPin size={14} /><span>{visit.address || "未填写地址"}</span></p>
                   <div className={styles.metadata}>
                     <time dateTime={iso}><Clock3 size={13} />{formatDateTime(iso)}</time>
-                    {person && <span><UserRound size={13} />{person}</span>}
+                    {visit.intentLevel === ACCEPTED ? (
+                      <strong className={styles.orderState}>
+                        {visit.order ? visit.order.deliveredAt ? "已交付" : "待交付" : "待补单"}
+                      </strong>
+                    ) : person && <span><UserRound size={13} />{person}</span>}
                   </div>
                 </div>
                 <IntentBadge level={visit.intentLevel} />
@@ -51,13 +56,13 @@ export default function VisitList({ data, filters }: { data: CardPage; filters: 
       {pages > 1 && (
         <nav className={styles.pagination} aria-label="列表分页">
           {page > 1 ? (
-            <Link href={withFilters("/", { ...filters, page: page - 1 })} className="btn small">
+            <Link href={withFilters("/visits", { ...filters, page: page - 1 })} className="btn small">
               <ChevronLeft size={15} />上一页
             </Link>
           ) : <button type="button" disabled className="btn small"><ChevronLeft size={15} />上一页</button>}
           <span>{page} / {pages}</span>
           {page < pages ? (
-            <Link href={withFilters("/", { ...filters, page: page + 1 })} className="btn small">
+            <Link href={withFilters("/visits", { ...filters, page: page + 1 })} className="btn small">
               下一页<ChevronRight size={15} />
             </Link>
           ) : <button type="button" disabled className="btn small">下一页<ChevronRight size={15} /></button>}

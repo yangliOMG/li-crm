@@ -40,7 +40,7 @@ export const INTENT_LEVELS = [
     key: "accepted",
     label: "明确接受",
     short: "接受",
-    desc: "认可合作，可进入下单流程",
+    desc: "已确认合作，请填写订单信息和产品排期",
     tone: "emerald",
   },
 ] as const;

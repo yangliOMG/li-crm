@@ -48,6 +48,7 @@ model Visit {
   updatedAt DateTime @updatedAt
 
   photos Photo[]
+  order  SalesOrder?
 
   @@index([visitedAt])
   @@index([intentLevel])
@@ -73,4 +74,34 @@ model Photo {
   createdAt DateTime @default(now())
 
   @@index([visitId])
+}
+
+/// 每次明确接受的拜访对应一张订单。交付以实际确认时间为准。
+model SalesOrder {
+  id              Int       @id @default(autoincrement())
+  visitId         String    @unique
+  visit           Visit     @relation(fields: [visitId], references: [id], onDelete: Cascade)
+  totalAmount     Decimal   @db.Decimal(12, 2)
+  prepaidAmount   Decimal   @db.Decimal(12, 2)
+  salesNotes      String?
+  productionNotes String?
+  afterSalesNotes String?
+  deliveredAt     DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+  products        OrderProduct[]
+
+  @@index([deliveredAt])
+}
+
+/// 每件产品一行，数量取行数，排期按自然日存储。
+model OrderProduct {
+  orderId        Int
+  order          SalesOrder @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  position       Int
+  name           String?
+  productionDate DateTime   @db.Date
+
+  @@id([orderId, position])
+  @@index([productionDate])
 }

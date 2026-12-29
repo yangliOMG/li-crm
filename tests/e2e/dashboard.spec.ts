@@ -7,7 +7,7 @@ test("今日和近七天按自然日统计，点击概览可定位相应拜访",
   const current = await create({ shopName: "今日", visitedAt: new Date(midnight).toISOString(), intentLevel: 4 });
   const week = await create({ shopName: "六天前", visitedAt: new Date(midnight - 6 * 86400000).toISOString() });
   const old = await create({ shopName: "七天前", visitedAt: new Date(midnight - 7 * 86400000).toISOString() });
-  await page.goto("/");
+  await page.goto("/visits");
   const todayFilter = page.getByRole("button", { name: /今日拜访/ });
   await expect(todayFilter).toContainText("1");
   await todayFilter.click();
@@ -42,4 +42,26 @@ test("输入新关键词时慢查询和过时的分页不会覆盖新结果", as
   await expect(page.getByText(last.shopName)).toBeVisible();
   await expect(search).toHaveValue(last.shopName);
   expect(new URL(page.url()).searchParams.get("page")).toBeNull();
+});
+
+test("默认进入 AI 助手，拜访菜单与旧筛选链接仍能访问总览", async ({ page, prefix, create }) => {
+  const visit = await create();
+  await page.goto("/");
+  await expect(page).toHaveURL(/\/assistant$/);
+  const menu = page.getByRole("navigation", { name: "业务菜单" });
+  await expect(menu.getByRole("link", { name: "AI 助手" })).toHaveAttribute("aria-current", "page");
+  await menu.getByRole("link", { name: "拜访总览" }).click();
+  await expect(page).toHaveURL(/\/visits$/);
+  await expect(page.getByRole("searchbox")).toBeVisible();
+  await expect(page).toHaveTitle(/^拜访总览/);
+  await page.getByRole("link", { name: /首页$/ }).click();
+  await expect(page).toHaveURL(/\/assistant$/);
+  await page.goto("/?q=" + encodeURIComponent(prefix) + "&sort=asc");
+  await expect(page).toHaveURL(/\/visits\?/);
+  await expect(page.getByRole("searchbox")).toHaveValue(prefix);
+  await page.getByText(visit.shopName, { exact: true }).first().click();
+  await expect(menu.getByRole("link", { name: "拜访总览" })).toHaveAttribute("aria-current", "page");
+  await page.getByRole("link", { name: "返回列表" }).click();
+  await expect(page.getByRole("searchbox")).toHaveValue(prefix);
+  expect(new URL(page.url()).searchParams.get("sort")).toBe("asc");
 });

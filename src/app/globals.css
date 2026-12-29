@@ -38,16 +38,15 @@ h1 { font-size: 25px; letter-spacing: -.5px; }
 h2 { font-size: 18px; }
 h3 { font-size: 16px; }
 ::selection { background: #b9eed5; color: #0c4539; }
-.skip-link { position: fixed; top: -100px; left: 8px; z-index: 10; padding: 10px; background: #fff; }
-.skip-link:focus { top: 8px; }
+.skip-link { position: fixed; top: 8px; left: 8px; z-index: 10; padding: 10px; background: #fff; }
+.skip-link:not(:focus) { clip-path: inset(50%); }
 .app-shell { width: min(1200px, 100% - 2 * var(--gutter)); margin-inline: auto; position: relative; }
 .brand-row,.brand,.app-actions,.actions,.back-link,.btn,.icon-btn,.page-heading,.section-title {
   display: flex; align-items: center; gap: 9px;
 }
 .brand-row { height: var(--top); gap: 17px; }
-.brand { font-size: 21px; letter-spacing: .01em; font-weight: 700; gap: 11px; }
-.brand-mark { width: 38px; height: 38px; background: url("/icon.svg") center / contain no-repeat; }
-.wordmark { border-left: 1px solid #d8e1dc; padding-left: 17px; color: #72817d; font-weight: 650; font-size: 13px; letter-spacing: .13em; }
+.brand { font-size: 21px; letter-spacing: .01em; font-weight: 700; gap: 11px; height: var(--top); max-width: 185px; }
+.brand-mark { flex: none; width: 38px; height: 38px; background: url("/icon.svg") center / contain no-repeat; }
 .app-actions { position: absolute; top: 0; right: 0; height: var(--top); gap: 24px; }
 .page-heading { justify-content: space-between; margin: 28px 0 22px; gap: 16px; }
 .page-heading h1 { overflow-wrap: anywhere; min-width: 0; }
@@ -107,13 +106,18 @@ body:has(dialog[open]) { overflow: hidden; }
   :root { --top: 64px; --gutter: 16px; --radius: 15px; }
   .brand { font-size: 19px; gap: 8px; }
   .brand-mark { width: 34px; height: 34px; }
-  .wordmark { display: none; }
   .page-heading { margin: 20px 0 16px; }
   h1 { font-size: 21px; }
   h2 { font-size: 17px; }
   .btn { min-height: 42px; padding-inline: 13px; }
   input.field,textarea.field,select.field { font-size: 16px; }
   dialog { padding: 19px; }
+}
+@media (width < 850px) {
+  :root { --top: 60px; }
+  .brand-row:has(nav) .brand { display: none; }
+  .app-actions:has(.back-link) { position: static; height: 48px; }
+  .app-actions + .page-heading { margin-top: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }

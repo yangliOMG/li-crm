@@ -3,12 +3,13 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ChevronLeft, ChevronRight, Trash2 } from "lucide-react";
+import { orderNumber } from "@/lib/order";
 import { photoUrl } from "@/types/visit";
 import Modal from "./Modal";
 import styles from "./Visit.module.css";
 
-export function DeleteVisit({ id, shopName, back, updatedAt }: {
-  id: string; shopName: string; back: string; updatedAt: string;
+export function DeleteVisit({ id, shopName, back, updatedAt, orderId }: {
+  id: string; shopName: string; back: string; updatedAt: string; orderId?: number;
 }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
@@ -20,6 +21,7 @@ export function DeleteVisit({ id, shopName, back, updatedAt }: {
     setStatus("deleting");
     try {
       const params = new URLSearchParams({ expectedUpdatedAt: updatedAt });
+      if (orderId) params.set("confirmOrderId", String(orderId));
       const response = await fetch("/api/visits/" + id + "?" + params, { method: "DELETE" });
       if (response.status === 409) return setStatus("conflict");
       if (!response.ok && response.status !== 404) throw new Error();
@@ -38,6 +40,7 @@ export function DeleteVisit({ id, shopName, back, updatedAt }: {
       {open && (
         <Modal title="删除这条拜访记录？" busy={deleting} onClose={() => setOpen(false)}>
           <p className="wrap-anywhere">「{shopName}」的本次拜访记录和门头照片将一起删除，删除后无法恢复。</p>
+          {orderId && <p className="notice error mt-3">关联订单 {orderNumber(orderId)}、全部产品排期和售后备注也将永久删除。</p>}
           {status === "error" && <p role="alert" className="notice error mt-3">删除失败，请检查网络后重试。</p>}
           {status === "conflict" && <p role="alert" className="notice mt-3">记录已被更新，请先查看最新内容再决定是否删除。</p>}
           <div className="dialog-actions">
@@ -48,7 +51,7 @@ export function DeleteVisit({ id, shopName, back, updatedAt }: {
               </button>
             ) : (
               <button type="button" className="btn danger-solid" disabled={deleting} onClick={remove}>
-                {deleting ? "删除中…" : "确认删除"}
+                {deleting ? "删除中…" : orderId ? "同时删除拜访与订单" : "确认删除"}
               </button>
             )}
           </div>

@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { Camera, Clock3, ContactRound, MapPin, MapPinned, Pencil, Phone, Store } from "lucide-react";
 import { formatLatLng, groupByLocation } from "@/lib/geo";
 import { getIntent } from "@/lib/intent";
+import { ACCEPTED, formatMoney, orderNumber } from "@/lib/order";
 import { parseFilters, withFilters } from "@/lib/visit-filters";
 import { findVisit } from "@/lib/visit-query";
 import { formatDateTime } from "@/lib/visit-time";
@@ -20,7 +21,7 @@ export default async function VisitDetailPage({ params, searchParams }: PageProp
   if (!visit) notFound();
 
   const filters = parseFilters(await searchParams);
-  const back = withFilters("/", filters);
+  const back = withFilters("/visits", filters);
   const edit = withFilters("/visits/" + id + "/edit", filters);
   const { shopName, latitude, longitude, intentLevel, contactPhone, photos } = visit;
   const iso = visit.visitedAt.toISOString();
@@ -29,7 +30,7 @@ export default async function VisitDetailPage({ params, searchParams }: PageProp
     <main id="main" className={styles.main}>
       <PageHeader title="拜访详情" back={back} backLabel={filters.view === "map" ? "返回地图" : "返回列表"} actions={
         <>
-          <DeleteVisit id={id} shopName={shopName} back={back} updatedAt={visit.updatedAt.toISOString()} />
+          <DeleteVisit id={id} shopName={shopName} back={back} updatedAt={visit.updatedAt.toISOString()} orderId={visit.order?.id} />
           <Link href={edit} className="btn primary"><Pencil size={16} />编辑</Link>
         </>
       } />
@@ -48,7 +49,18 @@ export default async function VisitDetailPage({ params, searchParams }: PageProp
             </div>
             <div className={styles.verdict}>
               <IntentBadge level={intentLevel} />
-              <p>{getIntent(intentLevel).desc}</p>
+              {visit.order ? (
+                <div>
+                  <Link className="link-btn" href={"/orders/" + visit.order.id}>
+                    查看订单 {orderNumber(visit.order.id)}
+                  </Link>
+                  <p className="mt-1">
+                    {visit.order.deliveredAt ? "已交付" : "待交付"} · {visit.order.products.length} 件 · {formatMoney(visit.order.totalAmount.toFixed(2))}
+                  </p>
+                </div>
+              ) : intentLevel === ACCEPTED ? (
+                <p>尚未关联订单，<Link href={edit} className="link-btn">补录订单信息</Link></p>
+              ) : <p>{getIntent(intentLevel).desc}</p>}
             </div>
           </section>
 

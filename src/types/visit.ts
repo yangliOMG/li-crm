@@ -1,3 +1,5 @@
+import type { OrderDTO } from "@/lib/order-store";
+
 export interface PhotoDTO {
   id: string;
   filename: string;
@@ -22,6 +24,7 @@ export interface VisitDTO {
   createdAt: string;
   updatedAt: string;
   photos: PhotoDTO[];
+  order: OrderDTO | null;
 }
 
 export function photoUrl(filename: string, variant: "original" | "thumb" = "original"): string {

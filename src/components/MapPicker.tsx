@@ -3,7 +3,7 @@
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { Crosshair, LocateFixed, MapPin, RefreshCw, Search, X } from "lucide-react";
 import { isValidLatLng, formatLatLng } from "@/lib/geo";
-import { readLatLng, reverseGeocode, wgs84ToGcj02 } from "@/lib/tmap-client";
+import { placeTitle, readLatLng, reverseGeocode, wgs84ToGcj02 } from "@/lib/tmap-client";
 import type { MarkerLayer, Point } from "@/types/tmap";
 import type { VisitDTO } from "@/types/visit";
 import { useNearby } from "./useNearby";
@@ -29,22 +29,27 @@ function distance(meters: number) {
 
 interface Props {
   initial?: VisitDTO;
+  suggestedAddress?: string;
   shopName: string;
+  onShopName: (name: string) => void;
   onResolving: (busy: boolean) => void;
   disabled: boolean;
 }
 
-export default function MapPicker({ initial, shopName, onResolving, disabled }: Props) {
+export default function MapPicker({ initial, suggestedAddress, shopName, onShopName, onResolving, disabled }: Props) {
   const [latitude, setLatitude] = useState(String(initial?.latitude ?? ""));
   const [longitude, setLongitude] = useState(String(initial?.longitude ?? ""));
-  const [address, setAddress] = useState(initial?.address ?? "");
+  const [address, setAddress] = useState(initial?.address ?? suggestedAddress ?? "");
   const autoAddress = useRef(false);
+  const addressEdits = useRef(0);
+  const autoShop = useRef("");
+  const [shopHint, setShopHint] = useState("");
   const [addressNote, setAddressNote] = useState("");
   const [locateNote, setLocateNote] = useState("");
   const [locating, setLocating] = useState(false);
   const [manual, setManual] = useState(false);
   const [origin, setOrigin] = useState<Point | null>(null);
-  const [pickedFor, setPickedFor] = useState(initial?.shopName);
+  const [pickedFor, setPickedFor] = useState(shopName || undefined);
   const marker = useRef<MarkerLayer | null>(null);
   const blueDot = useRef<MarkerLayer | null>(null);
   const locateRequest = useRef<AbortController | null>(null);
@@ -83,6 +88,7 @@ export default function MapPicker({ initial, shopName, onResolving, disabled }: 
     setLatitude("");
     setLongitude("");
     setPickedFor(undefined);
+    setShopHint("");
     marker.current?.setGeometries([]);
   }
 
@@ -110,7 +116,18 @@ export default function MapPicker({ initial, shopName, onResolving, disabled }: 
     }
   }
 
-  async function pick(point: Point, hint?: string) {
+  function fillShop(name: string) {
+    autoShop.current = name;
+    onShopName(name);
+    setPickedFor(name);
+    setShopHint(name);
+  }
+
+  // 只在选点之后店名没有被手动修改时接受异步结果。
+  const latestShop = useRef(shopName);
+  useEffect(() => { latestShop.current = shopName; }, [shopName]);
+
+  async function pick(point: Point, title = "", hint?: string) {
     if (!ready || disabled) return;
     if (!isValidLatLng(point.lat, point.lng)) {
       setLocateNote("坐标超出有效范围，请重新选点。");
@@ -120,6 +137,8 @@ export default function MapPicker({ initial, shopName, onResolving, disabled }: 
     cancelAddress();
     nearby.reset();
     setPickedFor(shopName);
+    setShopHint("");
+    if (title) fillShop(title);
     setLocateNote("");
     setLatitude(String(point.lat));
     setLongitude(String(point.lng));
@@ -132,21 +151,28 @@ export default function MapPicker({ initial, shopName, onResolving, disabled }: 
     resetAutoAddress(hint);
     onResolving(true);
     setAddressNote("正在获取门店地址…");
+    const editAtStart = addressEdits.current;
     const result = await reverseGeocode(point.lat, point.lng, signal);
     if (signal.aborted) return;
     onResolving(false);
+    if (!title && latestShop.current === shopName) {
+      if (result.shopName) fillShop(result.shopName);
+      else if (autoShop.current && shopName === autoShop.current) fillShop("");
+    }
+    // 手改地址只阻止地址回填。上面的店名仍能从同一个请求中取得。
+    if (addressEdits.current !== editAtStart) return;
     if (result.ok) {
       autoAddress.current = true;
       setAddress(result.address);
-      setAddressNote("");
+      setAddressNote(!title && !result.shopName ? "附近没有匹配的门店，请核对店名。" : "");
     } else {
       setAddressNote((result.message || "地址解析失败") + "，请核对下方地址。");
     }
   }
 
-  const onMapClick = useEffectEvent((value: unknown) => {
+  const onMapClick = useEffectEvent((value: unknown, poi?: unknown) => {
     const point = readLatLng(value);
-    if (point) void pick(point);
+    if (point) void pick(point, placeTitle(poi));
   });
   const autoLocate = useEffectEvent(() => { if (!initial && !hasPoint) void locate(); });
 
@@ -162,7 +188,7 @@ export default function MapPicker({ initial, shopName, onResolving, disabled }: 
         width: 20, height: 20, src: LOCATION_ICON, anchor: { x: 10, y: 10 },
       }) },
     });
-    map.on("click", (event) => onMapClick(event.latLng));
+    map.on("click", (event) => onMapClick(event.latLng, event.poi));
     autoLocate();
     return () => {
       locateRequest.current?.abort();
@@ -222,7 +248,7 @@ export default function MapPicker({ initial, shopName, onResolving, disabled }: 
             <ul className={styles.candidates} aria-label="附近门店">
               {nearby.items.map((p) => (
                 <li key={p.id}>
-                  <button type="button" onClick={() => pick(p, p.address)}>
+                  <button type="button" onClick={() => pick(p, p.title, p.address)}>
                     <strong>{p.title}</strong>
                     {p.distance != null && <span>{distance(p.distance)}</span>}
                     <p>{p.address || "暂无地址"}</p>
@@ -247,6 +273,9 @@ export default function MapPicker({ initial, shopName, onResolving, disabled }: 
           <button className="link-btn" type="button" onClick={clearPoint}><X size={14} />清除选点</button>
         </div>
       )}
+      {shopHint && shopName === shopHint && (
+        <p role="status" className={styles.shopHint}>已回填店名「{shopHint}」，请核对。</p>
+      )}
       {addressNote && <p role="status" className="notice">{addressNote}</p>}
       <div>
         <label className="field-label" htmlFor="address">详细地址</label>
@@ -255,7 +284,8 @@ export default function MapPicker({ initial, shopName, onResolving, disabled }: 
           <input id="address" name="address" maxLength={300} className="field"
             placeholder="选点后自动带出，也可手填" value={address}
             onChange={(event) => {
-              cancelAddress();
+              addressEdits.current++;
+              setAddressNote("");
               autoAddress.current = false;
               setAddress(event.target.value);
             }} />

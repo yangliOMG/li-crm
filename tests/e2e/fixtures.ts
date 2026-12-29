@@ -19,14 +19,18 @@ export const test = base.extend<Fixtures>({
     const { items } = await result.json() as { items: VisitDTO[] };
     for (const visit of items) {
       if (visit.shopName.startsWith(prefix)) {
-        await request.delete("/api/visits/" + visit.id);
+        const params = visit.order ? { confirmOrderId: visit.order.id, expectedUpdatedAt: visit.updatedAt } : undefined;
+        const removed = await request.delete("/api/visits/" + visit.id, { params });
+        expect(removed.ok()).toBe(true);
       }
     }
   },
   create: async ({ request, prefix }, use) => {
     await use(async (fields = {}) => {
       const result = await request.post("/api/visits", {
-        data: { intentLevel: 3, ...fields, shopName: prefix + (fields.shopName ?? "便利店") },
+        data: { intentLevel: 3, order: fields.intentLevel === 5 ? {
+          prepaidAmount: "0", totalAmount: "100", quantity: 1, products: [{ productionDate: "2027-01-01" }],
+        } : undefined, ...fields, shopName: prefix + (fields.shopName ?? "便利店") },
       });
       expect(result.status()).toBe(201);
       return (await result.json()).item;

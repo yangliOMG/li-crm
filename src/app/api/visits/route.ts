@@ -1,8 +1,9 @@
 import { prisma } from "@/lib/prisma";
 import { parseFilters, PAGE_SIZE, positiveInt } from "@/lib/visit-filters";
-import { listVisits, mapPoints, orderedPhotos, visitWhere } from "@/lib/visit-query";
+import { listVisits, mapPoints, visitDetails, visitDTO, visitWhere } from "@/lib/visit-query";
 import { createVisitSchema } from "@/lib/visit-input";
 import { withVisitInput } from "@/lib/visit-request";
+import { orderData } from "@/lib/order-store";
 
 export async function GET(request: Request) {
   const params = new URL(request.url).searchParams;
@@ -19,11 +20,14 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
-  return withVisitInput(request, createVisitSchema, async ({ photos = [], ...fields }) => {
+  return withVisitInput(request, createVisitSchema, async ({ photos = [], order, ...fields }) => {
     const item = await prisma.visit.create({
-      data: { ...fields, photos: { create: photos } },
-      include: { photos: orderedPhotos },
+      data: {
+        ...fields, photos: { create: photos },
+        order: order ? { create: orderData(order) } : undefined,
+      },
+      include: visitDetails,
     });
-    return Response.json({ item }, { status: 201 });
+    return Response.json({ item: visitDTO(item) }, { status: 201 });
   });
 }

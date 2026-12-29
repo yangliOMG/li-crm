@@ -15,7 +15,7 @@ export interface TencentMap {
   setCenter(position: LatLng): void;
   setZoom(zoom: number): void;
   fitBounds(bounds: Bounds, options: { padding: number }): void;
-  on(name: "click", listener: (event: { latLng: LatLng }) => void): void;
+  on(name: "click", listener: (event: { latLng: LatLng; poi?: unknown }) => void): void;
   destroy(): void;
 }
 
