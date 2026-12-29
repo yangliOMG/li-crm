@@ -107,7 +107,7 @@ cloudflared service install
 
 配置完成后，打开首页或点击业务菜单第一项「AI 助手」。可以直接打字，也可先点示例再改成实际情况。按 Enter 或点「发送」提交，Shift+Enter 换行。每条消息独立识别，最多 2000 字。
 
-GPT 娘会在录音时侧耳倾听，转写时拿出便签。发送后先显示思考气泡，如果 1.5 秒后仍在等待回复，就切换到书写动画。收到草稿时会显示「草稿待核对」。动画在浏览器内播放，不发起额外的模型请求。系统启用「减少动态效果」后，角色保留静态图示和状态文字。
+小龙娘会在录音时侧耳倾听，转写时拿出便签。发送后先显示思考气泡，如果 1.5 秒后仍在等待回复，就切换到书写动画。收到草稿时会显示「草稿待核对」。动画在浏览器内播放，不发起额外的模型请求。系统启用「减少动态效果」后，角色保留静态图示和状态文字。
 
 - **新增陌拜记录**。例如「今天拜访了星河咖啡，联系人陈店长，地址人民路 18 号，比较有意向」。
 - **新增订单**。例如「给青柠书店开一单，总金额三千二百元，预付八百元，两件产品，第一件明天生产，第二件后天生产」。也可以一起说出销售、生产和售后备注。
@@ -173,7 +173,7 @@ NEXT_PUBLIC_TMAP_MODE="proxy"
 | 入口 | 用途 |
 | --- | --- |
 | `src/components/AssistantChat.tsx`、`useVoiceInput.ts`、`public/assistant-recorder.js` | 助手对话、录音和草稿核对 |
-| `src/components/AssistantPortrait.tsx`、`AssistantPortrait.module.css`、`src/assets/gpt-girl.png` | GPT 娘的原图、动作和状态图示 |
+| `src/components/AssistantPortrait.tsx`、`AssistantPortrait.module.css`、`src/assets/gpt-girl.png` | 小龙娘的原图、动作和状态图示 |
 | `src/lib/assistant/`、`src/app/api/assistant/` | 在线意图识别与字段提取、草稿格式校验和语音转写 |
 | `src/app/visits/page.tsx`、`src/components/VisitWorkspace.tsx` | 拜访统计、筛选、分页和视图切换 |
 | `src/components/VisitForm.tsx`、`MapPicker.tsx`、`PhotoUploader.tsx` | 共用新增和编辑表单 |

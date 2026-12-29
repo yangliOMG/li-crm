@@ -1,5 +1,6 @@
 import { useId } from "react";
 import girl from "@/assets/gpt-girl.png";
+import { ASSISTANT_NAME } from "@/lib/app-config";
 import styles from "./AssistantPortrait.module.css";
 
 export const activities = {
@@ -77,7 +78,7 @@ export default function AssistantPortrait({ activity, className }: { activity: A
   const source = "#" + id + "girl";
   const url = (part: string) => `url(#${id}${part})`;
   return (
-    <svg viewBox="0 0 520 358" role="img" aria-label={"GPT 娘，" + activities[activity]}
+    <svg viewBox="0 0 520 358" role="img" aria-label={ASSISTANT_NAME + "，" + activities[activity]}
       className={styles.scene + " " + className} data-activity={activity} focusable="false">
       <defs>
         <image id={id + "girl"} href={girl.src} width={girl.width} height={girl.height} />

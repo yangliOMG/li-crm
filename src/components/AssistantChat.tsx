@@ -7,6 +7,7 @@ import {
   ArrowUp, ArrowUpRight, Check, ChevronRight, KeyRound, LoaderCircle, MessageSquarePlus,
   Mic, ReceiptText, ShieldCheck, Square, Store, X,
 } from "lucide-react";
+import { ASSISTANT_NAME } from "@/lib/app-config";
 import { formatMoney } from "@/lib/order";
 import { getIntent } from "@/lib/intent";
 import { toDatetimeLocal } from "@/lib/visit-time";
@@ -196,7 +197,7 @@ export default function AssistantChat({ notice, model, speechNotice, speechLabel
             {pending ? <ReplyAvatar className={styles.profile} />
               : <AssistantPortrait className={styles.portrait} activity={activity} />}
             <div>
-              <h1>GPT 娘</h1>
+              <h1>{ASSISTANT_NAME}</h1>
               <p role="status">{pending ? "AI 助手" : activities[activity]}</p>
             </div>
             <button type="button" className="btn small" onClick={reset}>
@@ -230,7 +231,7 @@ export default function AssistantChat({ notice, model, speechNotice, speechLabel
       ) : (
         <div className={styles.welcome}>
           <AssistantPortrait className={styles.portrait} activity={activity} />
-          <h1>你好，我是 <span>GPT 娘</span></h1>
+          <h1>你好，我是<span>{ASSISTANT_NAME}</span></h1>
           <p>{!configured ? "选择下方入口，直接填写陌拜记录或订单。"
             : listening ? "我在听，说说这次拜访或订单的情况吧。"
             : voice.phase === "transcribing" ? "我来把语音转成文字，你可以修改后再发送。"

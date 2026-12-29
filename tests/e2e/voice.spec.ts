@@ -49,11 +49,11 @@ if (fixture) {
       await page.goto("/assistant");
       await expect(page.getByText(/MiniMax/)).toBeVisible();
       expect(await page.content()).not.toContain("crm-voice-test");
-      const portrait = page.getByRole("img", { name: /^GPT 娘/ });
+      const portrait = page.getByRole("img", { name: /^小龙娘/ });
       const box = page.getByRole("textbox", { name: "输入消息" });
       await page.getByRole("button", { name: "语音输入", exact: true }).click();
       await expect(page.getByRole("button", { name: "停止录音" })).toBeVisible();
-      await expect(portrait).toHaveAccessibleName("GPT 娘，正在倾听");
+      await expect(portrait).toHaveAccessibleName("小龙娘，正在倾听");
       await expect(page.getByText("00:05", { exact: true })).toBeVisible({ timeout: 9000 });
       if (process.env.CRM_SCREENSHOTS) await page.screenshot({ caret: "initial", path: info.outputPath("listening.png") });
       let resume!: () => void;
@@ -64,13 +64,13 @@ if (fixture) {
       }, { times: 1 });
       try {
         await page.getByRole("button", { name: "停止录音" }).click();
-        await expect(portrait).toHaveAccessibleName("GPT 娘，正在转写语音");
+        await expect(portrait).toHaveAccessibleName("小龙娘，正在转写语音");
         if (process.env.CRM_SCREENSHOTS) await page.screenshot({ caret: "initial", path: info.outputPath("transcribing.png") });
       } finally {
         resume();
       }
       await expect(box).toHaveValue(/订单/, { timeout: 18000 });
-      await expect(portrait).toHaveAccessibleName("GPT 娘，等你输入");
+      await expect(portrait).toHaveAccessibleName("小龙娘，等你输入");
       await expect(page.getByRole("button", { name: "核对订单" })).toHaveCount(0);
       await box.fill((await box.inputValue()).replace("青柠茶社", "青柠书店"));
       await page.getByRole("button", { name: "发送", exact: true }).click();
@@ -93,7 +93,7 @@ if (fixture) {
       await page.getByRole("button", { name: "语音输入", exact: true }).click();
       await page.getByRole("button", { name: "取消录音" }).click();
       await expect(box).toHaveValue("今天去了");
-      await expect(page.getByRole("img", { name: "GPT 娘，等你输入" })).toBeVisible();
+      await expect(page.getByRole("img", { name: "小龙娘，等你输入" })).toBeVisible();
       expect(await page.evaluate(() => (window as Window & { voiceTrack?: MediaStreamTrack }).voiceTrack?.readyState)).toBe("ended");
     });
   });

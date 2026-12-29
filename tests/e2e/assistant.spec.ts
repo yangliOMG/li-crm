@@ -349,7 +349,7 @@ if (process.env.CRM_TEST_NO_KEY) {
     await expect(page.getByRole("button", { name: "发送", exact: true })).toBeDisabled();
     for (const width of [1440, 390, 320]) {
       await page.setViewportSize({ width, height: width === 320 ? 568 : 820 });
-      await expect(page.getByRole("img", { name: /GPT 娘/ })).toBeInViewport();
+      await expect(page.getByRole("img", { name: /小龙娘/ })).toBeInViewport();
       await expect(page.getByRole("link", { name: /新增陌拜记录/ })).toBeInViewport();
       await expect(page.getByRole("link", { name: /新增订单/ })).toBeInViewport();
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
